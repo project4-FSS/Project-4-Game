@@ -105,7 +105,7 @@ CODE_GROEPEN = [
     "336379", "Dienst", "Glijbaan", "Tilburg", "1109", "1228", "Sesamstraat", "Narcis",
     "Geschiedenis", "27 dagen", "Huid", "Kreeft", "Woody", "Lady Gaga", "Adele",
     "Game of Thrones", "Andre Rieu", "ABBA", "12", "Grogu", "Kadaver"
-])
+]),
     ("hout", 1, [
     "Werk", "Eentalig", "Frans Bauer", "Echte meisjes in de jungle", "1119",
     "Flemming", "Lang leve de liefde", "Tweevoud", "Marco van Basten",
