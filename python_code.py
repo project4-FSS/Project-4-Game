@@ -84,18 +84,37 @@ def new_game(names):
         }
 
 CODE_GROEPEN = [
-    ("hout", 2, ["Pieterburen", "Nederland in beweging", "Werk", "16346", "Eentalig",
-                 "1777", "Toon Hermans", "570882", "Frans Bauer", "Punt", "Schep",
-                 "Echte meisjes in de jungle", "Bepaling", "1119", "Flemming", "Bril",
-                 "069202", "Lang leve de liefde", "Tweevoud", "Veenendaal", "1100",
-                 "Madelief", "Marco van Basten", "30371", "Tussen kunst en kitsch"]),
-    ("appels", 1, ["Dingetje", "Johan CrÆuijff", "1196", "Emma Stone", "Boek", "336379",
-                   "Grap", "Gladiool", "Selena Gomez", "Dienst", "21400", "Wijzer",
-                   "Het uur van de wolf", "Glijbaan", "Tilburg", "Najib Amhali", "1109",
-                   "Iris", "Danny Vera", "1228"]),
-    ("rauwe vis", 1, ["Iconisch", "Glooien", "Sesamstraat", "01877", "Narcis", "Rome",
-                      "8", "Oranje", "30", "Pizza", "Sleutel", "Maria"]),
-    ("zeil", 1, ["Jetten", "Mes", "Mis"]),
+    ("hout", 5, ["71284617310", "Spiegelbeeld", "Recordhouder", "BMFADW"]),
+    ("rauwe vis", 4, ["SENTEOCVJW"]),
+    ("rauwe vis", 2, ["35"]),
+    ("appels", 4, ["Het is gelukt!"]),
+    ("hout", 4, ["1"]),
+    ("hout", 2, ["069202", "Emma Stone", "Danny Vera", "Glooien", "8", "Pizza", "Jetten", "Mis", "Postzegel", "Maandag", "29", "Piet piraat", "Witte walvis", "Constantinopel", "Parlement"]),
+    ("appels", 2, [
+    "570882", "Veenendaal", "Gladiool", "Wijzer", "Najib Amhali", "Rome", "Oranje",
+    "Maria", "Mes", "Munt", "19", "Rivier", "Tafel", "Canberra", "Led Zeppelin"
+]),
+    ("rauwe vis", 1, [
+    "Het uur van de wolf", "01877", "30", "Sleutel", "Vuur", "Wombat", "George Orwell",
+    "Aurora", "Carrie Fisher", "1953"
+]),
+    ("zeil", 1, ["A8Ginevra", "C4Bonnie", "Lekkerbekje", "Whoo opgelost"]),
+    ("appels", 1, [
+    "Pieterburen", "Nederland in beweging", "16346", "1777", "Toon Hermans", "Punt",
+    "Schep", "Bepaling", "Bril", "1100", "Madelief", "30371", "Dingetje", "1196",
+    "336379", "Dienst", "Glijbaan", "Tilburg", "1109", "1228", "Sesamstraat", "Narcis",
+    "Geschiedenis", "27 dagen", "Huid", "Kreeft", "Woody", "Lady Gaga", "Adele",
+    "Game of Thrones", "Andre Rieu", "ABBA", "12", "Grogu", "Kadaver"
+])
+    ("hout", 1, [
+    "Werk", "Eentalig", "Frans Bauer", "Echte meisjes in de jungle", "1119",
+    "Flemming", "Lang leve de liefde", "Tweevoud", "Marco van Basten",
+    "Tussen kunst en kitsch", "Johan Cruijff", "Boek", "Grap", "Selena Gomez", "21400",
+    "Iris", "Iconisch", "landkaart", "kaart", "Zeven", "Schaduw", "50", "Wit",
+    "Daniel Craig", "Guinness", "Minecraft", "24", "Gotham City", "Better Call Saul",
+    "Nijl", "World Wide Web", "The Godfather", "Canada", "Mufasa", "Corona",
+    "Gouden Kalf"
+])
     ]
 
 def make_codes():
