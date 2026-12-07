@@ -3,10 +3,20 @@ from firebase_code1 import *
 st.caption("versie 2")
 
 #couples the player to the right phone
+rol = st.query_params.get("rol")
 speler_naam = st.query_params.get("speler")
-if speler_naam is None:
-    st.error("Geen speler gekozen, voeg ?speler=NAAM toe aan de link.")
-    st.stop()
+
+def klik_start():
+    st.session_state["bericht"] = perform_action(start_game)
+
+def klik_pauze():
+    st.session_state["bericht"] = perform_action(pause_game)
+
+def klik_hervat():
+    st.session_state["bericht"] = perform_action(resume_game)
+
+def klik_storm():
+    st.session_state["bericht"] = perform_action(start_storm)
 
 def klik_code():
     code = st.session_state["code_invoer"]
@@ -44,6 +54,52 @@ def klik_doneer():
     aantal = st.session_state["don_aantal"]
     st.session_state["bericht"] = perform_action(donate, speler_naam, ontvanger, item, aantal)
 
+@st.fragment(run_every="5s")
+def toon_begeleider():
+    if "bericht" in st.session_state:
+        st.toast(st.session_state.pop("bericht"))
+
+    game = load_game()
+
+    # the clock: catch up if the game is behind
+    if game["loopt"] and (game["minuut"] < target_minute(game) or game["minuut"] >= duration):
+        perform_action(klok_tik)
+        game = load_game()
+
+    st.title("Begeleiderspagina")
+
+    if game["afgelopen"]:
+        st.success("Het spel is afgelopen.")
+    elif game["loopt"]:
+        st.info(f"Het spel loopt: minuut {game['minuut']} van {duration}")
+    elif game["starttijd"] is None:
+        st.warning("Het spel is nog niet gestart.")
+    else:
+        st.warning(f"Gepauzeerd op minuut {game['minuut']}")
+
+    if game["storm_actief"]:
+        st.error("Storm actief!")
+    st.write(f"Kampvuur: nog {game['kampvuur_minuten']} minuten")
+
+    col1, col2, col3 = st.columns(3)
+    col1.button("Start spel", on_click=klik_start, disabled=game["starttijd"] is not None)
+    if game["loopt"]:
+        col2.button("Pauzeer", on_click=klik_pauze)
+    else:
+        col2.button("Hervat", on_click=klik_hervat, disabled=game["pauze_op"] is None)
+    col3.button("Start storm nu", on_click=klik_storm,
+                disabled=game["storm_actief"] or not game["loopt"])
+
+    st.subheader("Spelers")
+    rijen = [{"speler": naam, "status": s["status"], "levens": s["levens"],
+              "honger": s["honger"], "warmte": s["warmte"],
+              "trui": s["trui"], "tent": s["in_tent"]}
+             for naam, s in game["spelers"].items()]
+    st.dataframe(rijen, hide_index=True)
+
+    st.subheader("Gezamenlijke opslag")
+    st.write(game["gezamelijke_opslag"])
+
 #refresh every 3 seconds
 @st.fragment(run_every="3s")
 def toon_app():
@@ -57,11 +113,24 @@ def toon_app():
     
     speler = game["spelers"][speler_naam]
     
+    if game["afgelopen"]:
+        st.success("Het spel is afgelopen. Bedankt voor het meedoen!")
+        return
+    if not game["loopt"]:
+        if game["starttijd"] is None:
+            st.info("Het spel is nog niet begonnen. Wacht op de begeleider.")
+        else:
+            st.warning("Het spel is gepauzeerd.")
+        return
+    
     tab_status, tab_inventaris, tab_opslag, tab_doneren = st.tabs(
         ["Status", "Inventaris", "Gezamelijke opslag", "Doneren"])
     
     with tab_status:
         st.title(f"Status van {speler_naam}")
+        st.caption(f"Minuut {game['minuut']} van {duration}")
+        if game["storm_actief"]:
+            st.warning("Er woedt een storm! Je verliest sneller warmte en kampvuren zijn gedoofd.")
         st.metric("Levens", speler["levens"])
         st.progress(speler["honger"] / 10, text=f"Voedsel: {speler["honger"]} / 10")
         st.progress(speler["warmte"] / 10, text=f"Warmte: {speler["warmte"]} / 10")
@@ -119,5 +188,9 @@ def toon_app():
             st.number_input("Hoeveel?", min_value=1, max_value=10, step=1, key="don_aantal")
             st.button("Doneer", on_click=klik_doneer)
 
-
-toon_app()
+if rol == "begeleider":
+    toon_begeleider()
+elif speler_naam is None:
+    st.error("Geen speler gekozen, voeg ?speler=NAAM toe aan de link.")
+else:
+    toon_app()

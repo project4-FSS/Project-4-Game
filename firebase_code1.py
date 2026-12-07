@@ -17,6 +17,11 @@ def repair_game(game):
     game.setdefault("codes", {})
     game.setdefault("log", [])
     game.setdefault("status_log", [])
+    game.setdefault("loopt", False)
+    game.setdefault("afgelopen", False)
+    game.setdefault("starttijd", None)
+    game.setdefault("pauze_op", None)
+    game.setdefault("storm_eind", None)
     
     for code in game["codes"].values():
         game.setdefault("door", None)

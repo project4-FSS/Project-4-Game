@@ -9,6 +9,7 @@
 #print(db.reference("test").get())
 
 from datetime import datetime
+import time
 
 try:
     from zoneinfo import ZoneInfo
@@ -17,6 +18,7 @@ except Exception:
     TIJDZONE = None
 
 #game settings
+minuut_lengte = 60
 duration = 30
 honger_per_min = 0.5
 warmte_per_min = 0.5
@@ -70,6 +72,11 @@ def new_game(names):
         "kampvuur_minuten": 0,
         "gezamelijke_opslag": {"hout": 0, "appels": 0, "rauwe vis": 0, "gegrilde vis": 0, "zeil": 0, "trui": 0},
         "tenten": [],
+        "loopt": False,       
+        "afgelopen": False,   
+        "starttijd": None,     
+        "pauze_op": None,     
+        "storm_eind": None,   
         "spelers": {name: new_player(name) for name in names},
         "log":[],
         "status_log": [],
@@ -97,6 +104,13 @@ def make_codes():
         for code in lijst:
             codes[code] = {"item": item, "aantal": aantal, "gebruikt": False, "door": None, "minute": None}
     return codes
+
+def start_storm(game):
+    game["storm_actief"] = True
+    game["kampvuur_minuten"] = 0
+    game["storm_eind"] = game["minuut"] + storm_duration
+    log_actions(game, "begeleider", "storm begint")
+    return "De storm is begonnen."
 
 #minute for player
 def minute_passed(player, game):
@@ -147,11 +161,11 @@ def game_minute_passed(game):
     game["minuut"] += 1
     
     #storm on and off
-    if game["minuut"] == storm_start:
-        game["storm_actief"] = True
-        game["kampvuur_minuten"] = 0
-    if game["minuut"] == storm_start + storm_duration:
+    if game["minuut"] == storm_start and not game["storm_actief"]:
+        start_storm(game)
+    if game["storm_actief"] and game["minuut"] >= game["storm_eind"]:
         game["storm_actief"] = False
+        log_actions(game, "begeleider", "storm voorbij")
     
     #minute pass for player
     for player in game["spelers"].values():
@@ -175,6 +189,52 @@ def game_minute_passed(game):
         game["kampvuur_minuten"] -= 1
     
     return game
+
+def start_game(game):
+    if game["starttijd"] is not None:
+        return "Het spel is al gestart."
+    game["loopt"] = True
+    game["starttijd"] = time.time()
+    log_actions(game, "begeleider", "spel start")
+    return "Het spel is gestart!"
+
+
+def pause_game(game):
+    if not game["loopt"]:
+        return "Het spel loopt niet."
+    game["loopt"] = False
+    game["pauze_op"] = time.time()
+    log_actions(game, "begeleider", "pauze")
+    return "Het spel is gepauzeerd."
+
+
+def resume_game(game):
+    if game["loopt"] or game["pauze_op"] is None:
+        return "Het spel is niet gepauzeerd."
+    game["starttijd"] += time.time() - game["pauze_op"]   # pause time doesn't count
+    game["pauze_op"] = None
+    game["loopt"] = True
+    log_actions(game, "begeleider", "hervat")
+    return "Het spel loopt weer."
+
+
+def target_minute(game):
+    """Which minute should the game be at now, based on the clock?"""
+    if not game["loopt"]:
+        return game["minuut"]
+    verstreken = time.time() - game["starttijd"]
+    return min(duration, int(verstreken // minuut_lengte))
+
+
+def klok_tik(game):
+    """Catches the game up to the right minute."""
+    while game["minuut"] < target_minute(game):
+        game_minute_passed(game)
+    if game["minuut"] >= duration and game["loopt"]:
+        game["loopt"] = False
+        game["afgelopen"] = True
+        log_actions(game, "begeleider", "spel afgelopen")
+    return "tik"
 
 #consume apple
 def eat_apple(game, name):
