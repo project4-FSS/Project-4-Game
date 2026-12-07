@@ -1,12 +1,17 @@
 import streamlit as st
 from firebase_code1 import *
+st.caption("versie 2")
 
 #couples the player to the right phone
 speler_naam = st.query_params.get("speler")
 if speler_naam is None:
     st.error("Geen speler gekozen, voeg ?speler=NAAM toe aan de link.")
-    st.stop
+    st.stop()
 
+def klik_code():
+    code = st.session_state["code_invoer"]
+    st.session_state["bericht"] = perform_action(redeem_code, speler_naam, code)
+    st.session_state["code_invoer"] = ""
 
 def klik_gril_vis():
     st.session_state["bericht"] = perform_action(grill_fish, speler_naam)
@@ -68,10 +73,13 @@ def toon_app():
             st.write("Je draagt een trui.")
             
     with tab_inventaris:
+        st.subheader("Code invoeren")
+        st.text_input("Code van de puzzel", key="code_invoer")
+        st.button("Verzilver code", on_click=klik_code)
+        st.divider()
         st.subheader("Mijn inventaris")
         for item, aantal in speler["inventaris"]. items():
             st.write(f"{item}: {aantal}")
-        
         st.button("Gril rauwe vis", on_click=klik_gril_vis, disabled=speler["inventaris"]["rauwe vis"]<1)
         st.button("Eet een appel", on_click=klik_eet_appel, disabled=speler["inventaris"]["appels"]<1)
         st.button("Eet een gegrilde vis", on_click=klik_eet_gegrildevis, disabled=speler["inventaris"]["gegrilde vis"]<1)

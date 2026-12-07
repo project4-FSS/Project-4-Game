@@ -10,6 +10,12 @@
 
 from datetime import datetime
 
+try:
+    from zoneinfo import ZoneInfo
+    TIJDZONE = ZoneInfo("Europe/Amsterdam")
+except Exception:
+    TIJDZONE = None
+
 #game settings
 duration = 30
 honger_per_min = 0.5
@@ -26,15 +32,16 @@ tent_wood_price = 6
 tent_tarp_price = 1
 
 #log function
-def log_actions(game, player, action, item=None, amount=None, receiver=None):
+def log_actions(game, player, action, item=None, amount=None, receiver=None, code=None):
     game["log"].append({
-        "tijd": datetime.now().strftime("%H:%M:%S"),
+        "tijd": datetime.now(TIJDZONE).strftime("%H:%M:%S"),
         "minuut": game["minuut"],
         "speler": player,
         "actie": action,
         "item": item,
         "aantal": amount,
-        "ontvanger": receiver
+        "ontvanger": receiver,
+        "code": code
         })
 
 #players
@@ -66,70 +73,30 @@ def new_game(names):
         "spelers": {name: new_player(name) for name in names},
         "log":[],
         "status_log": [],
-        "codes": {"Pieterburen": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Nederland in beweging": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Werk": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "16346": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Eentalig": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "1777": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Toon Hermans": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "570882": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Frans Bauer": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Punt": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Schep": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Echte meisjes in de jungle": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Bepaling": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "1119": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Flemming": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Bril": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "069202": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Lang leve de liefde": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Tweevoud": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Veenendaal":{"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None} ,
-                  "1100": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Madelief": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Marco van Basten": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "30371": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Tussen kunst en kitsch": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Dingetje": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Johan Cruijff": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "1196": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Emma Stone": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Boek": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "336379": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Grap": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Gladiool": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Selena Gomez": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Dienst": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "21400": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Wijzer": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Het uur van de wolf": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Glijbaan": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Tilburg": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Najib Amhali": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "1109": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Iris": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Danny Vera":{"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None} ,
-                  "1228": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Iconisch": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Glooien": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Sesamstraat": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "01877": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Narcis": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Rome": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "8": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Oranje": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "30": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Pizza": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Sleutel": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Maria": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Jetten": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Mes": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None},
-                  "Mis": {"item": None, "aantal": None, "gebruikt": False, "door": None, "minute": None}
-                  }
+        "codes": make_codes()
         }
 
-#{"item": item, "aantal": amount_per_code, "gebruikt": False, "door": None, "minute": None}
+CODE_GROEPEN = [
+    ("hout", 2, ["Pieterburen", "Nederland in beweging", "Werk", "16346", "Eentalig",
+                 "1777", "Toon Hermans", "570882", "Frans Bauer", "Punt", "Schep",
+                 "Echte meisjes in de jungle", "Bepaling", "1119", "Flemming", "Bril",
+                 "069202", "Lang leve de liefde", "Tweevoud", "Veenendaal", "1100",
+                 "Madelief", "Marco van Basten", "30371", "Tussen kunst en kitsch"]),
+    ("appels", 1, ["Dingetje", "Johan CrÆuijff", "1196", "Emma Stone", "Boek", "336379",
+                   "Grap", "Gladiool", "Selena Gomez", "Dienst", "21400", "Wijzer",
+                   "Het uur van de wolf", "Glijbaan", "Tilburg", "Najib Amhali", "1109",
+                   "Iris", "Danny Vera", "1228"]),
+    ("rauwe vis", 1, ["Iconisch", "Glooien", "Sesamstraat", "01877", "Narcis", "Rome",
+                      "8", "Oranje", "30", "Pizza", "Sleutel", "Maria"]),
+    ("zeil", 1, ["Jetten", "Mes", "Mis"]),
+    ]
+
+def make_codes():
+    codes = {}
+    for item, aantal, lijst in CODE_GROEPEN:
+        for code in lijst:
+            codes[code] = {"item": item, "aantal": aantal, "gebruikt": False, "door": None, "minute": None}
+    return codes
 
 #minute for player
 def minute_passed(player, game):
@@ -141,42 +108,38 @@ def minute_passed(player, game):
     player["honger"] = floor_ceiling(new_hunger)
     
     #new warmth
-    loss = warmte_per_min
-    new_warmth = player["warmte"]
-    
-    if game["storm_actief"] == True:
-        loss = 2 * loss
+    if player["in_tent"]:
+        loss = 0
+    elif game["storm_actief"]:
+        loss = 2 * warmte_per_min
     else:
         loss = warmte_per_min
     
-    if player["trui"] == True:
-        new_warmth = player["warmte"] - loss
-        player["warmte"] = max(trui_min_warmte, min(10, new_warmth))
-    if player["in_tent"] == True:
-        loss = 0
-    else:
-        new_warmth = player["warmte"] - loss
-        player["warmte"] =floor_ceiling(new_warmth)
+    new_warmth = player["warmte"] - loss
     if game["kampvuur_minuten"] > 0:
         new_warmth += campfire_heat
-        player["warmte"] = floor_ceiling(new_warmth)
+    new_warmth = floor_ceiling(new_warmth)
+    if player["trui"]:
+        new_warmth = max(trui_min_warmte, new_warmth)
+    player["warmte"] = new_warmth
     
     #new lives
     if player["honger"] == 0:
-        new_lives = player["levens"] - 1
-        player["levens"] = floor_ceiling(new_lives)
+        player["levens"] = floor_ceiling(player["levens"] - 1)
     if player["warmte"] == 0:
-        new_lives = player["levens"] - 1
-        player["levens"] = floor_ceiling(new_lives)
+        player["levens"] = floor_ceiling(player["levens"] - 1)
+    
+    #death
     if player["levens"] == 0:
         player["status"] = "dood"
         for item, amount in player["inventaris"].items():
             game["gezamelijke_opslag"][item] += amount
             player["inventaris"][item] = 0
-        if player["trui"] == True:
+        if player["trui"]:
             game["gezamelijke_opslag"]["trui"] += 1
-
-    
+            player["trui"] = False
+        log_actions(game, player["naam"], "sterft")
+  
     return player
 
 #minute in game
@@ -193,7 +156,20 @@ def game_minute_passed(game):
     #minute pass for player
     for player in game["spelers"].values():
         minute_passed(player, game)
-        
+    
+    #status log
+    for name, player in game["spelers"].items():
+        game["status_log"].append({
+            "minuut": game["minuut"],
+            "speler": name,
+            "status": player["status"],
+            "levens": player["levens"],
+            "honger": player["honger"],
+            "warmte": player["warmte"],
+            "trui": player["trui"],
+            "in_tent": player["in_tent"]
+            })
+    
     #campfire countdown
     if game["kampvuur_minuten"] > 0:
         game["kampvuur_minuten"] -= 1
@@ -213,7 +189,7 @@ def eat_apple(game, name):
     #consume
     player["inventaris"]["appels"] -= 1
     player["honger"] = floor_ceiling(player["honger"] + appel_effect_hunger)
-    log_actions(game, name, "eet appel", 1)
+    log_actions(game, name, "eet appel", "appels", 1)
     return "Je hebt een appel gegeten en je honger is 1 omhoog gegaan!"
 
 #consume grilled fish
@@ -229,7 +205,7 @@ def eat_fish(game, name):
     #consume
     player["inventaris"]["gegrilde vis"] -= 1
     player["honger"] = floor_ceiling(player["honger"] + grilled_fish_effect_hunger)
-    log_actions(game, name, "eet gegrilde vis", 1)
+    log_actions(game, name, "eet gegrilde vis", "gegrilde vis", 1)
     return "Je hebt gegrilde vis gegeten en je honger is 4 omhoog gegaan!"
 
 #donate inventory items to other players
@@ -242,7 +218,7 @@ def donate(game, giver, receiver, item, amount):
         return "Je bent dood en kan niet meer doneren."
     if player_receiver["status"] == "dood":
         return "De persoon aan wie je wil doneren is dood, het is niet mogelijk om aan deze persoon te doneren."
-    if player_giver == receiver:
+    if giver == receiver:
         return "Je kan niet aan jezelf doneren."
     if player_giver["inventaris"][item] < amount:
         return "Je hebt niet genoeg om te doneren, check je inventaris."
@@ -250,6 +226,7 @@ def donate(game, giver, receiver, item, amount):
     #donation
     player_receiver["inventaris"][item] += amount
     player_giver["inventaris"][item] -= amount
+    log_actions(game, giver, "doneert", item, amount, receiver)
     return (f"Je hebt {amount} van {item} gedoneerd aan {receiver}, jouw eigen voorraad is met {amount} omlaag gegaan.")
 
 #donate inventory items to shared storage
@@ -265,6 +242,7 @@ def put_in_storage(game, name, item, amount):
     #donation
     game["gezamelijke_opslag"][item] += amount
     player["inventaris"][item] -= amount
+    log_actions(game, name, "in opslag", item, amount)
     return (f"Je hebt {amount} van {item} gedoneerd aan de gezamelijke opslag, jouw eigen voorraad is met {amount} omlaag gegaan.")
 
 #take item form storage
@@ -281,6 +259,7 @@ def take_from_storage(game, name, item, amount):
     #transfer items from shared storage to players inventory
     player["inventaris"][item] += amount
     game["gezamelijke_opslag"][item] -= amount
+    log_actions(game, name, "uit opslag", item, amount)
     return (f"Er is {amount} {item} uit de gezamelijke opslag gehaald en bijgevoegd aan je inventaris.")
 
 
@@ -297,7 +276,8 @@ def build_campfire(game, name):
     #building campfire
     game["kampvuur_minuten"] += campfire_duration
     game["gezamelijke_opslag"]["hout"] -= campfire_wood_price
-
+    log_actions(game, name, "bouwt kampvuur", "hout", campfire_wood_price)
+    return f"Je hebt een kampvuur gemaakt! Het kampvuur brandt nog {game["kampvuur_minuten"]} minuten."
 
 #grilling fish
 def grill_fish(game, name):
@@ -308,14 +288,15 @@ def grill_fish(game, name):
         return "Je bent dood en kan geen acties meer uitvoeren."
     if player["inventaris"]["rauwe vis"] < 1:
         return "Je hebt niet genoeg rauwe vis om te grillen."
+    if game["kampvuur_minuten"] <=0:
+        return "Er is geen kampvuur om op te grillen, maak eerst een kampvuur."
     
     #grill fish
-    if game["kampvuur_minuten"] > 0:
-        player["inventaris"]["gegrilde vis"] += 1
-        player["inventaris"]["rauwe vis"] -= 1
-    else:
-        return "Er is geen kampvuur om op te grillen, maak eerst een kampvuur."
-
+    player["inventaris"]["gegrilde vis"] += 1
+    player["inventaris"]["rauwe vis"] -= 1
+    log_actions(game, name, "grilt vis", "rauwe vis", 1)
+    return "Je hebt een vis gegrild!"
+    
 #building a tent
 def build_tent(game, name, user1, user2):
     player = game["spelers"][name]
@@ -327,7 +308,7 @@ def build_tent(game, name, user1, user2):
         return "Je bent dood en kan geen acties meer uitvoeren."
     if user_1["status"] == "dood" or user_2["status"] == "dood":
         return "Niet alle speler die je hebt gekozen zijn levend, zoek levende spelers die in de tent kunnen verblijven."
-    if user_1 == user_2:
+    if user1 == user2:
         return "Je hebt twee keer dezelfde speler ingevoerd, vul twee verschillende spelers in."
     if user_1["in_tent"] == True or user_2["in_tent"] == True:
         return "Een van de spelers die je hebt gekozen zit al in een tent, kies een speler die nog niet in een tent zit."
@@ -341,6 +322,8 @@ def build_tent(game, name, user1, user2):
     
     game["gezamelijke_opslag"]["hout"] -= tent_wood_price
     game["gezamelijke_opslag"]["zeil"] -= tent_tarp_price
+    log_actions(game, name, "bouwt tent", receiver = f"{user1} en {user2}")
+    return f"Je hebt een tent gebouwd voor {user1} en {user2}."
     
 #put sweater on and off
 def put_on_sweater(game, name):
@@ -356,16 +339,20 @@ def put_on_sweater(game, name):
     #putting on the sweater
     player["trui"] = True
     game["gezamelijke_opslag"]["trui"] -= 1
+    log_actions(game, name, "trekt trui aan", "trui", 1)
+    return "Je hebt een trui aangetrokken."
     
 def put_off_sweater(game, name):
     player = game["spelers"][name]
+    if not player["trui"]:
+        return "Je hebt geen trui aan."
     
     #putting on the sweater
-    if player["trui"] == True:
-        game["gezamelijke_opslag"]["trui"] += 1
-        player["trui"] = False
-    else:
-        return "Je hebt geen trui aan."
+    player["trui"] == False
+    game["gezamelijke_opslag"]["trui"] += 1
+    log_actions(game, name, "trekt trui uit", "trui", 1)
+    return "Je hebt je trui uitgetrokken en in de gezamelijke opslag gelegd."
+        
 
 #!!!!!!!!!!!!!! Create CODES
 #if code not in game["codes"]:
@@ -380,38 +367,30 @@ def redeem_code(game, name, code):
     
     if player["status"] == "dood":
         return "Je bent dood en kan geen acties meer uitvoeren."
-    if code in game["codes"]:
-        if game["codes"][code]["gebruikt"] == True:
-            return "Deze code is al opgebruikt."
-        else:
-            item = game["codes"][code]["item"]
-            amount = game["codes"][code]["aantal"]
-            player["inventaris"][item] += amount
-            
-            game["codes"][code]["gebruikt"] = True
-            game["codes"][code]["door"] = name
-            game["codes"][code]["minute"] = game["minuut"]
-            
-            return (f"De code is verzilverd, {amount} {item} is toegevoegd aan je inventaris.")
-    else:
-        return "Dit is niet de juist code."
+    
+    code_entered = code.strip().lower()
+    found = None
+    for c in game["codes"]:
+        if c.lower() == code_entered:
+            found = c
+    
+    if found is None:
+        return "Deze code bestaat niet. Controleer de spelling."
+    
+    info = game["codes"][found]
+    if info["gebruikt"]:
+        return "Deze code is al opgebruikt."
+    
+    item = info["item"]
+    amount = info["aantal"]
+    player["inventaris"][item] += amount
+    info["gebruikt"] = True
+    info["door"] = name
+    info["minuut"] = game["minuut"]
+    
+    log_actions(game, name, "code verzilvert", item, amount, code=found)
+    return (f"De code is verzilverd, {amount} {item} is toegevoegd aan je inventaris.")
 
 
 
 #testrun
-if __name__ == "__main__":
-    # 1. Make a new game and save it
-    game = new_game(["Anna", "Bram"])
-    game["spelers"]["Anna"]["inventaris"]["appels"] = 3
-    print("Saved:", save_game(game))
-
-    # 2. Load it, perform an action, save again
-    game = load_game()
-    print(donate(game, "Anna", "Bram", "appels", 1))
-    save_game(game)
-
-    # 3. Load again and check
-    game = load_game()
-    print("Anna:", game["spelers"]["Anna"]["inventaris"])
-    print("Bram:", game["spelers"]["Bram"]["inventaris"])
-    print("Tents:", game["tenten"])
